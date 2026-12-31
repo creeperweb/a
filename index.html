@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuenta Regresiva Año Nuevo 2027</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background:
+        linear-gradient(rgba(5, 6, 17, 0.65), rgba(5, 6, 17, 0.75)),
+        url("https://happynewyear2027gifs.com/wp-content/uploads/2026/04/Happy-New-Year-2027-GIF.gif") center / cover no-repeat fixed;
+      color: #ffd700;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffe57f;
+      text-shadow: 0 0 18px rgba(255, 215, 0, 0.65);
+    }
+
+    #countdown {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .time-box {
+      background: rgba(15, 14, 10, 0.55);
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      border-radius: 16px;
+      padding: 1.5rem 2rem;
+      min-width: 130px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .time-box span {
+      display: block;
+      font-size: 4rem;
+      font-weight: bold;
+      color: #ffd700;
+      text-shadow: 0 0 22px rgba(255, 215, 0, 0.75);
+    }
+
+    .time-box label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #f3d26b;
+      margin-top: 0.5rem;
+      display: block;
+    }
+
+    /* Contenedor de la imagen de celebración */
+    #celebration {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 17, 0.92);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 10;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    #celebration img {
+      max-width: 90%;
+      max-height: 80vh;
+      border-radius: 16px;
+      box-shadow: 0 0 40px rgba(255, 215, 0, 0.45);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Controles inferiores */
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    button {
+      background: rgba(255, 215, 0, 0.14);
+      color: #ffe57f;
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: rgba(255, 215, 0, 0.28);
+    }
+  </style>
+</head>
+<body>
+
+  <h1 id="title">Falta para el 2027</h1>
+
+  <div id="countdown">
+    <div class="time-box">
+      <span id="hours">00</span>
+      <label>Horas</label>
+    </div>
+    <div class="time-box">
+      <span id="minutes">00</span>
+      <label>Minutos</label>
+    </div>
+    <div class="time-box">
+      <span id="seconds">00</span>
+      <label>Segundos</label>
+    </div>
+  </div>
+
+  <!-- Imagen que aparece en el centro al llegar a las 00:00 -->
+  <div id="celebration">
+    <img src="https://happynewyear2027gifs.com/wp-content/uploads/2026/04/Happy-New-Year-2027-GIF.gif" alt="Happy New Year 2027">
+  </div>
+
+  <div class="controls">
+    <button id="soundBtn" onclick="enableAudio()">🔊 Activar sonido</button>
+    <button onclick="triggerCelebration()">🎆 Probar 00:00</button>
+  </div>
+
+  <script>
+    const targetDate = new Date("January 1, 2027 00:00:00").getTime();
+    let audioCtx = null;
+    let celebrationTriggered = false;
+
+    function enableAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const btn = document.getElementById("soundBtn");
+      btn.textContent = "✅ Sonido activado";
+      btn.style.borderColor = "#4ade80";
+    }
+
+    function playFireworkSound() {
+      if (!audioCtx) enableAudio();
+
+      const duration = 1.4;
+      const bufferSize = audioCtx.sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.25));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(900, audioCtx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + duration);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function startFireworksAudio() {
+      playFireworkSound();
+      setInterval(() => {
+        setTimeout(playFireworkSound, Math.random() * 600);
+      }, 900);
+    }
+
+    function triggerCelebration() {
+      if (celebrationTriggered) return;
+      celebrationTriggered = true;
+
+      document.getElementById("countdown").style.display = "none";
+      document.getElementById("title").style.display = "none";
+      document.getElementById("celebration").style.display = "flex";
+      startFireworksAudio();
+    }
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance <= 0) {
+        triggerCelebration();
+        return;
+      }
+
+      const hours = Math.floor(distance / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById("hours").textContent = String(hours).padStart(2, '0');
+      document.getElementById("minutes").textContent = String(minutes).padStart(2, '0');
+      document.getElementById("seconds").textContent = String(seconds).padStart(2, '0');
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+  </script>
+</body>
+</html>
+
